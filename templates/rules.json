@@ -1,0 +1,10 @@
+{
+  "max_mask_fraction": 0.35,
+  "radius": 3,
+  "rules": [
+    {"type":"template", "enabled":false, "file":"object.png", "scales":[0.75,1,1.25], "threshold":0.88, "limit":5, "padding":1},
+    {"type":"color", "enabled":false, "low":[50,130,90], "high":[75,255,255], "min_area":50},
+    {"type":"contour", "enabled":false, "low":[0,0,200], "high":[179,40,255], "min_area":100, "max_area":5000, "min_circularity":0.84},
+    {"type":"orb", "enabled":false, "file":"object.png", "min_inliers":10, "padding":2}
+  ]
+}
