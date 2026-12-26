@@ -6,6 +6,11 @@ from pathlib import Path
 import cv2 as cv
 import numpy as np
 
+if __package__:
+    from .gradient_shape import prepare_astroid, detect_astroid
+else:
+    from gradient_shape import prepare_astroid, detect_astroid
+
 
 def read(path):
     image = cv.imdecode(np.frombuffer(path.read_bytes(), np.uint8), cv.IMREAD_UNCHANGED)
@@ -19,6 +24,8 @@ def read(path):
 def prepare(rule):
     r = rule.copy()
     kind = r["type"]
+    if kind == "gradient_astroid":
+        return prepare_astroid(r)
     if kind in ("color", "contour"):
         for key in ("low", "high"):
             if len(r[key]) != 3 or not all(0 <= v <= m for v, m in zip(r[key], (179, 255, 255))):
@@ -102,8 +109,10 @@ def template_mask(gray, r):
     return mask
 
 
-def detect(image, r):
+def detect(image, r, alpha=None):
     kind = r["type"]
+    if kind == "gradient_astroid":
+        return detect_astroid(image, r, alpha)
     if kind in ("template", "orb"):
         gray = cv.cvtColor(image, cv.COLOR_BGR2GRAY)
         return (orb_mask if kind == "orb" else template_mask)(gray, r)
@@ -148,7 +157,7 @@ def process(preview=False):
         image = original[:, :, :3].copy()
         mask = np.zeros(image.shape[:2], np.uint8)
         for r in rules:
-            part = detect(image, r)
+            part = detect(image, r, original[:, :, 3] if original.shape[2] == 4 else None)
             if r.get("padding", 0):
                 part = cv.dilate(part, None, iterations=r["padding"])
             row["pixels_by_rule"].append([r["type"], cv.countNonZero(part)])

@@ -1,0 +1,22 @@
+{
+  "schema": "sparkle-astroid/1.1",
+  "description": "4-pointed concave star (sparkle) with horizontal violet-to-cyan gradient on transparent checkerboard background",
+  "canvas": {"width":1024,"height":1024,"aspect_ratio":1.0,"background_style":"checkerboard_transparency","checker":{"tile_px":32,"colors_rgb":[[255,255,255],[204,204,204]]}},
+  "coordinate_system": {"origin":"top_left","x_axis":"right","y_axis":"down","units":"pixels","normalized_range":[0.0,1.0]},
+  "shape": {
+    "type":"superellipse_concave_4fold",
+    "center_px":[512,512],"center_normalized":[0.5,0.5],
+    "semi_axis_a_px":512,"semi_axis_b_px":512,"semi_axis_a_normalized":0.5,"semi_axis_b_normalized":0.5,
+    "rotation_deg":0.0,"power_p":3.4,
+    "parametric_equation":{"x":"cx + a * sign(cos(theta)) * |cos(theta)|^p","y":"cy + b * sign(sin(theta)) * |sin(theta)|^p","theta_range_rad":[0.0,6.283185307179586],"samples":3600,"note":"p > 3 -> tips sharper and waist narrower; p = 3 -> classic astroid (waist=0.50R); p = 3.4 -> waist ~0.435R"},
+    "key_vertices_px":{"top_tip":[512,0],"right_tip":[1024,512],"bottom_tip":[512,1024],"left_tip":[0,512]},
+    "waist":{"angle_deg":45,"radius_px":223,"ratio_to_tip":0.435,"formula":"2^((1-p)/2)"},
+    "bezier_approximation":{"note":"Per quadrant, cubic Bezier in normalized coords (-1..1), center=(0,0). Rotate CCW for other quadrants.","right_to_top":{"P0":[1.0,0.0],"C1":[0.42,0.055],"C2":[0.055,0.42],"P3":[0.0,1.0]},"top_to_left":{"P0":[0.0,1.0],"C1":[-0.055,0.42],"C2":[-0.42,0.055],"P3":[-1.0,0.0]},"left_to_bottom":{"P0":[-1.0,0.0],"C1":[-0.42,-0.055],"C2":[-0.055,-0.42],"P3":[0.0,-1.0]},"bottom_to_right":{"P0":[0.0,-1.0],"C1":[0.055,-0.42],"C2":[0.42,-0.055],"P3":[1.0,0.0]}},
+    "symmetry":{"rotational_order":4,"mirror_x":true,"mirror_y":true}
+  },
+  "alpha_mask":{"type":"binary_antialiased","interior":255,"exterior":0,"edge_softness_px":0.7,"antialias_method":"supersample","antialias_factor":4},
+  "color":{"type":"linear_gradient","direction":"horizontal_left_to_right","gradient_vector_px":{"start":[0,512],"end":[1024,512]},"gradient_vector_normalized":{"start":[0.0,0.5],"end":[1.0,0.5]},"stops":[{"t":0.0,"rgb":[145,105,215],"hex":"#9169D7","name":"violet-purple at left tip"},{"t":0.5,"rgb":[82,132,228],"hex":"#5284E4","name":"blue in middle"},{"t":1.0,"rgb":[30,162,240],"hex":"#1EA2F0","name":"cyan-blue at right tip"}],"interpolation_space":"sRGB","interpolation_method":"linear","premultiplied_alpha":false,"alpha_application":"after_gradient"},
+  "rendering":{"order":["create_mask","create_gradient","combine_bgra","composite_on_checker"],"opencv_hints":{"mask_fill":"cv2.fillPoly(mask, [pts_int32], 255)","gradient":"linear blend along x-axis of the canvas","output_format":"BGRA uint8","color_convert":"cv2.cvtColor(gradient_bgr, cv2.COLOR_BGR2BGRA)"}},
+  "reproduction":{"target_accuracy":0.98,"metrics":{"mask_iou_min":0.98,"color_rmse_inside_mask_max":8.0,"edge_hausdorff_px_max":6.0,"vertex_position_error_px_max":4.0},"tunable_ranges":{"power_p":[3.1,3.7],"waist_ratio":[0.38,0.48],"center_px_tolerance":3,"semi_axis_tolerance_px":3},"tuning_strategy":"Grid search on power_p, verify IoU and RMSE; use separate recognition thresholds for raster inputs."},
+  "usage":{"python_render_snippet":"import cv2, numpy as np; th=np.linspace(0,2*np.pi,3600); x=512+512*np.sign(np.cos(th))*np.abs(np.cos(th))**3.4; y=512+512*np.sign(np.sin(th))*np.abs(np.sin(th))**3.4; pts=np.stack([x,y],1).astype(np.int32); mask=np.zeros((1024,1024),np.uint8); cv2.fillPoly(mask,[pts],255)"}
+}
